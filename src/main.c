@@ -62,10 +62,8 @@ int main()
 	accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 	printf("Client connected\n");
 
-	const char *response = "+PONG\r\n"; // encoded using RESP
-	printf("CONNECTED SIUUUU\n");
+	const char response[] = "+PONG\r\n"; // encoded using RESP
 	printf("Number of bytes sent: %d", send(server_fd, response, sizeof(response), 0));
-	printf("Code works here");
 
 	close(server_fd);
 
