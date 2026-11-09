@@ -63,8 +63,9 @@ int main()
 	printf("Client connected\n");
 
 	const char *response = "+PONG\r\n"; // encoded using RESP
-	printf("CONNECTED SIUUUU");
+	printf("CONNECTED SIUUUU\n");
 	printf("Number of bytes sent: %d", send(server_fd, response, sizeof(response), 0));
+	printf("Code works here");
 
 	close(server_fd);
 
