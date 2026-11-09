@@ -63,7 +63,7 @@ int main()
 	printf("Client connected\n");
 
 	const char *response = "+PONG\r\n"; // encoded using RESP
-	send(server_fd, response, sizeof(response), 0);
+	send(server_fd, response, 1, 0);
 
 	close(server_fd);
 
