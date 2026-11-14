@@ -64,9 +64,7 @@ int main()
 	const char *response = "+PONG\r\n"; // encoded using RESP
 	// Receives messages
 	char buffer[256];
-	for (;;)
-	{
-		recv(server_fd, buffer, 256, 0);
+	while(recv(server_fd, buffer, 256, 0)){
 		send(client_fd, response, strlen(response), 0);
 	}
 
