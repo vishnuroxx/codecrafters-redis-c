@@ -79,6 +79,7 @@ int main()
 		{
 			send(client_fd, response, strlen(response), 0);
 		}
+		printf("No more messages\n");
 		close(client_fd);
 	}
 
