@@ -6,6 +6,7 @@
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
+#include <stdbool.h>
 
 int main()
 {
@@ -57,18 +58,30 @@ int main()
 	}
 
 	printf("Waiting for a client to connect...\n");
-	client_addr_len = sizeof(client_addr);
 
-	int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
-	printf("Client connected\n");
-	const char *response = "+PONG\r\n"; // encoded using RESP
-	// Receives messages
+	client_addr_len = sizeof(client_addr);
+	bool EVENT_RUN_FLAG = true;
+	int client_fd;
 	char buffer[256];
-	while(recv(client_fd, buffer, 256, 0) > 0){
-		send(client_fd, response, strlen(response), 0);
+	const char *response = "+PONG\r\n"; // encoded using RESP
+
+	while (EVENT_RUN_FLAG)
+	{
+		client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len); // the next request from the queue
+		if (client_fd == -1)
+		{
+			EVENT_RUN_FLAG = false;
+			continue;
+		}
+		printf("Client connected\n");
+		// Receives messages
+		while (recv(client_fd, buffer, 256, 0) > 0)
+		{
+			send(client_fd, response, strlen(response), 0);
+		}
+		close(client_fd);
 	}
 
-	close(client_fd);
 	close(server_fd);
 
 	return 0;
