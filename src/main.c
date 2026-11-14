@@ -61,9 +61,14 @@ int main()
 
 	int client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 	printf("Client connected\n");
-
 	const char *response = "+PONG\r\n"; // encoded using RESP
-	send(client_fd, response, strlen(response), 0);
+	// Receives messages
+	char buffer[256];
+	for (;;)
+	{
+		recv(server_fd, buffer, 256, 0);
+		send(client_fd, response, strlen(response), 0);
+	}
 
 	close(client_fd);
 	close(server_fd);
