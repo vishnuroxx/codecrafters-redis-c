@@ -77,7 +77,7 @@ int main()
 		// Receives messages
 		recv(client_fd, buffer, 256, 0);
 		send(client_fd, response, strlen(response), 0);
-		
+		printf("Closing socket...");
 		close(client_fd);
 	}
 
