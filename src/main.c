@@ -75,11 +75,9 @@ int main()
 		}
 		printf("Client connected\n");
 		// Receives messages
-		while (recv(client_fd, buffer, 256, 0) > 0)
-		{
-			send(client_fd, response, strlen(response), 0);
-		}
-		printf("No more messages\n");
+		recv(client_fd, buffer, 256, 0);
+		send(client_fd, response, strlen(response), 0);
+		
 		close(client_fd);
 	}
 
