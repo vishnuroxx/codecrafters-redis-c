@@ -70,7 +70,7 @@ int main()
 
 	// Set up Listening server
 	servers[0].fd = server_fd;
-	servers[0].events = POLL_IN;
+	servers[0].events = POLLIN;
 
 	client_addr_len = sizeof(client_addr);
 	bool EVENT_RUN_FLAG = true;
@@ -90,25 +90,25 @@ int main()
 			return 1;
 		}
 
-		if (servers[0].revents & POLL_IN)
+		if (servers[0].revents & POLLIN)
 		{
 			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 			recv(client_fd, buffer, 256, 0);
 			send(client_fd, response, strlen(response), 0);
 			servers[count].fd = client_fd;
-			servers[count++].events = POLL_IN;
+			servers[count++].events = POLLIN;
 		}
 
 		for (int i = 1; i < MAX_SERVERS; i++)
 		{
-			if (servers[i].revents & POLL_IN)
+			if (servers[i].revents & POLLIN)
 			{
 				client_fd = servers[i].fd;
 				recv(client_fd, buffer, 256, 0);
 				send(client_fd, response, strlen(response), 0);
 			}
 		}
-		
+
 	}
 
 	close(server_fd);
