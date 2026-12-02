@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include <poll.h>
 
 int main()
 {
@@ -59,26 +60,55 @@ int main()
 
 	printf("Waiting for a client to connect...\n");
 
+	/*
+	 * My code
+	 */
+
+#define MAX_SERVERS 3
+	struct pollfd servers[MAX_SERVERS];
+	int count = 1;
+
+	// Set up Listening server
+	servers[0].fd = server_fd;
+	servers[0].events = POLL_IN;
+
 	client_addr_len = sizeof(client_addr);
 	bool EVENT_RUN_FLAG = true;
 	int client_fd;
 	char buffer[256];
 	const char *response = "+PONG\r\n"; // encoded using RESP
 
-	while (EVENT_RUN_FLAG)
+	/** Event Loop
+	 *
+	 */
+	while (true)
 	{
-		client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len); // the next request from the queue
-		if (client_fd == -1)
+		int inputs = poll(servers, 3, -1); // blocking event
+		if (inputs < 0)
 		{
-			EVENT_RUN_FLAG = false;
-			continue;
+			printf("Event Loop Failed: %s...\n", strerror(errno));
+			return 1;
 		}
-		printf("Client connected\n");
-		// Receives messages
-		recv(client_fd, buffer, 256, 0);
-		send(client_fd, response, strlen(response), 0);
-		printf("Closing socket...");
-		close(client_fd);
+
+		if (servers[0].revents & POLL_IN)
+		{
+			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
+			recv(client_fd, buffer, 256, 0);
+			send(client_fd, response, strlen(response), 0);
+			servers[count].fd = client_fd;
+			servers[count++].events = POLL_IN;
+		}
+
+		for (int i = 1; i < MAX_SERVERS; i++)
+		{
+			if (servers[i].revents & POLL_IN)
+			{
+				client_fd = servers[i].fd;
+				recv(client_fd, buffer, 256, 0);
+				send(client_fd, response, strlen(response), 0);
+			}
+		}
+		
 	}
 
 	close(server_fd);
