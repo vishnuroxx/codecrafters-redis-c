@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <poll.h>
 #include "respParser.h"
+#include "respEncoder.h"
 
 int main()
 {
@@ -94,7 +95,7 @@ int main()
 		{
 			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 			recv(client_fd, buffer, 256, 0);
-			char *response = getResponse(buffer);
+			char *response = encode_string(getResponse(buffer));
 			send(client_fd, response, strlen(response), 0);
 			servers[count].fd = client_fd;
 			servers[count++].events = POLLIN;
@@ -106,7 +107,7 @@ int main()
 			{
 				client_fd = servers[i].fd;
 				recv(client_fd, buffer, 256, 0);
-				char *response = getResponse(buffer);
+				char *response = encode_string(getResponse(buffer));
 				send(client_fd, response, strlen(response), 0);
 				send(client_fd, response, strlen(response), 0);
 			}
