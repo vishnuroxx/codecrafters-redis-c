@@ -1,3 +1,5 @@
+#include "respEncoder.h"
+
 char *encode_string(char *str)
 {
     // resp formula -> $[LENGTH]/r/n[DATA]/r/n
