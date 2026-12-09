@@ -26,11 +26,11 @@ char *cache_get(char *key)
 {
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
+    printf("Checking block: %s", block->val);
     if (!(block->is_occupied) || hasExpired(&(block->exp_block)))
     {
         if (hasExpired(&(block->exp_block)) && block->is_occupied)
         {
-            printf("BLOCK EXPIRED SIUU\n");
             block->is_occupied = false;
         }
         return "$-1\r\n";

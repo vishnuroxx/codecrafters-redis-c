@@ -26,7 +26,6 @@ bool hasExpired(TIME_BLOCK *block)
         printf("EXPIRY = %f\n", block->expiry * pow(10, -3));
         if (delta >= block->expiry * pow(10, -3)) // converts delta from ms to s before checking expiry
         {
-            printf("EXPIRED\n");
             return true;
         }
         return false;
