@@ -1,4 +1,5 @@
 #include "cache_clock.h"
+#include <stdio.h>
 
 bool hasExpired(TIME_BLOCK *block)
 {
