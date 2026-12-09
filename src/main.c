@@ -95,7 +95,6 @@ int main()
 
 		if (servers[0].revents & POLLIN)
 		{
-			printf("IM HERE 1\n");
 			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 			recv(client_fd, buffer, 256, 0);
 			char *response = encode_string(getResponse(buffer));
