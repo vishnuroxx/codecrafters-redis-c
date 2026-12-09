@@ -27,7 +27,7 @@ char *cache_get(char *key)
     CacheBlock *block = &cache_mem_2[index];
     if (!(block->is_occupied) || hasExpired(&(block->exp_block)))
     {
-        if (hasExpired(&(block->exp_block)) == 0 && block->is_occupied)
+        if (hasExpired(&(block->exp_block)) && block->is_occupied)
         {
             block->is_occupied = false;
         }
