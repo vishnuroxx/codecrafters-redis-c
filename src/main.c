@@ -110,7 +110,6 @@ int main()
 			{
 				client_fd = servers[i].fd;
 				recv(client_fd, buffer, 256, 0);
-				printf("BUFFER: %s\n", buffer);
 				char *response = encode_string(getResponse(buffer));
 				send(client_fd, response, strlen(response), 0);
 			}
