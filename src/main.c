@@ -106,12 +106,11 @@ int main()
 
 		for (int i = 1; i < MAX_SERVERS; i++)
 		{
-			printf("IM HERE 2\n");
 			if (servers[i].revents & POLLIN)
 			{
 				client_fd = servers[i].fd;
 				recv(client_fd, buffer, 256, 0);
-				printf("%s\n", buffer);
+				printf("BUFFER: %s\n", buffer);
 				char *response = encode_string(getResponse(buffer));
 				send(client_fd, response, strlen(response), 0);
 			}
