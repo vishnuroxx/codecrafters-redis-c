@@ -3,7 +3,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdlib.h>
-#include <stdlib.h>
+#include <stdio.h>
 
 const int N = 100;
 static char *cache_mem[100] = {};
