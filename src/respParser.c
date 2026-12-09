@@ -9,7 +9,6 @@ char *getResponse(char *buffer)
     char **command_arr = parse_resp_array(buffer, &length);
 
     char *response = parse_command(command_arr, length);
-        printf("resp_STRING = %s\n", response);
 
     return response;
 }
