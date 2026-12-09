@@ -4,7 +4,6 @@
 #include <stdlib.h>
 
 #include <string.h>
-#define DEBUG(x) printf("PRINTING VALUE: %c\n", (x));
 
 void raise_invalid_error(char *msg);
 char **parse_resp_array(char *buffer);

@@ -1,8 +1,13 @@
 #include "respParser.h"
+#include "commandHandlers.h"
+
+#define DEBUG(x) printf("PRINTING VALUE: %d\n", (x));
 
 char *getResponse(char *buffer)
 {
     char **command_arr = parse_resp_array(buffer);
+    printf("DATA_STRING = %s\n", command_arr[0]);
+
     char *response = parse_command(command_arr);
     return response;
 }
@@ -10,6 +15,7 @@ char *getResponse(char *buffer)
 char *parse_command(char **command_array)
 {
     Command command = command_array[0];
+
     if (strcasecmp(command, "PING") == 0)
     {
         return "+PONG\r\n";
@@ -17,6 +23,14 @@ char *parse_command(char **command_array)
     else if (strcasecmp(command, "ECHO") == 0)
     {
         return command_array[1];
+    }
+    else if (strcasecmp(command, "SET") == 0)
+    {
+        return handleSet(command_array);
+    }
+    else if (strcasecmp(command, "GET") == 0)
+    {
+        return handleGet(command_array);
     }
     else
     {
@@ -35,16 +49,17 @@ char **parse_resp_array(char *buffer)
     ptr = consume_length(ptr, &length);
     ptr = consume_crlf(ptr);
 
-    if (length < 0)
+    if (length <= 0)
     {
         return NULL;
     }
 
-    char **command_array = malloc(length);
+    char **command_array = malloc(length * sizeof(*command_array));
 
     for (int i = 0; i < length; i++)
     {
         char *data = parse_buffer(ptr);
+
         command_array[i] = data;
         if (i < length - 1)
         {
@@ -56,6 +71,7 @@ char **parse_resp_array(char *buffer)
             }
         }
     }
+
     return command_array;
 }
 
@@ -66,6 +82,7 @@ char *parse_buffer(char *string)
 
     ptr = consume_dollar(ptr);
     ptr = consume_length(ptr, &length);
+
     if (length == 0)
     {
         return ""; // do nothing
@@ -139,7 +156,6 @@ char *consume_data(char *ptr, char *data_buffer, int len)
         *data++ = *curr++;
         length -= 1;
     }
-
     return curr;
 }
 

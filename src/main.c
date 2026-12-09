@@ -118,3 +118,21 @@ int main()
 
 	return 0;
 }
+
+/*
+#include "respParser.h"
+#include <stdio.h>
+#include "respEncoder.h"
+
+int main()
+{
+	char *test = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$1\r\n5\r\n";
+	char *test_3 = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$2\r\n10\r\n";
+	char *test_2 = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
+	printf("%s\n", encode_string(getResponse(test)));
+	printf("%s\n", encode_string(getResponse(test_3)));
+	printf("%s\n", encode_string(getResponse(test_2)));
+	return 0;
+}
+
+*/
