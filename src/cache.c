@@ -3,6 +3,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdlib.h>
 
 const int N = 100;
 static char *cache_mem[100] = {};
@@ -29,7 +30,7 @@ char *cache_get(char *key)
     {
         if (hasExpired(&(block->exp_block)) && block->is_occupied)
         {
-            printf("BLOCK EXPIRED SIUU");
+            printf("BLOCK EXPIRED SIUU\n");
             block->is_occupied = false;
         }
         return "$-1\r\n";
