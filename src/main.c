@@ -95,6 +95,7 @@ int main()
 
 		if (servers[0].revents & POLLIN)
 		{
+			printf("IM HERE 1\n");
 			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 			recv(client_fd, buffer, 256, 0);
 			char *response = encode_string(getResponse(buffer));
@@ -105,12 +106,12 @@ int main()
 
 		for (int i = 1; i < MAX_SERVERS; i++)
 		{
+			printf("IM HERE 2\n");
 			if (servers[i].revents & POLLIN)
 			{
 				client_fd = servers[i].fd;
 				recv(client_fd, buffer, 256, 0);
 				char *response = encode_string(getResponse(buffer));
-				send(client_fd, response, strlen(response), 0);
 				send(client_fd, response, strlen(response), 0);
 			}
 		}
