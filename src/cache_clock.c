@@ -26,6 +26,7 @@ bool hasExpired(TIME_BLOCK *block)
         printf("EXPIRY = %f\n", block->expiry * pow(10, -3));
         if (delta >= block->expiry * pow(10, -3)) // converts delta from ms to s before checking expiry
         {
+            printf("EXPIRED\n");
             return true;
         }
         return false;
@@ -44,5 +45,5 @@ TIME_BLOCK createTimeBlock(expiry type, double exp)
 
 double difftime_clock(clock_t time1, clock_t time2)
 {
-    return (double) (time1 - time2) / CLOCKS_PER_SEC;
+    return (double)(time1 - time2) / CLOCKS_PER_SEC;
 }
