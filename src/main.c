@@ -122,24 +122,47 @@ int main()
 }
 
 /*
-#include "respParser.h"
 #include <stdio.h>
-#include <unistd.h>
+#include <errno.h>
+#include <time.h>
+#include "respParser.h"
 #include "respEncoder.h"
+
+int sleep_101ms(void);
 
 int main()
 {
-	char *test = "*5\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$1\r\n5\r\n$2\r\nPX\r\n$1\r\n2\r\n";
-	char *test_2 = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
-	char *test_3 = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$2\r\n15\r\n";
-	char *test_4 = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
+	char *test = "*5\r\n$3\r\nSET\r\n$9\r\nraspberry\r\n$6\r\nbanana\r\n$2\r\nPX\r\n$3\r\n100\r\n";
+	char *test_2 = "*2\r\n$3\r\nGET\r\n$9\r\nraspberry\r\n";
+	char *test_3 = "*2\r\n$3\r\nGET\r\n$9\r\nraspberry\r\n";
+
 	printf("%s\n", encode_string(getResponse(test)));
-	sleep(1);
 	printf("%s\n", encode_string(getResponse(test_2)));
+	printf("SUCCESS/FAILURE FOR SLEEP: %d\n", sleep_101ms());
 	printf("%s\n", encode_string(getResponse(test_3)));
-	printf("%s\n", encode_string(getResponse(test_4)));
+
 	return 0;
 }
 
+int sleep_101ms(void)
+{
+	struct timespec req = {
+		.tv_sec = 0,
+		.tv_nsec = 101000000L // 101 ms * 1,000,000 ns/ms
+	};
+	struct timespec rem;
 
+	while (nanosleep(&req, &rem) == -1)
+	{
+		if (errno == EINTR)
+		{
+			req = rem;
+		}
+		else
+		{
+			return -1; // Actual error (e.g., EINVAL)
+		}
+	}
+	return 0;
+}
 */

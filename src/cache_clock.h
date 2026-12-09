@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <math.h>
 
-double difftime_clock(clock_t time1, clock_t time2);
+double difftime_clock(struct timespec *time1, struct timespec *time2);
 typedef enum
 {
     INF,
@@ -17,7 +17,7 @@ typedef struct
 {
     /* data */
     expiry type;
-    clock_t init_time;
+    struct timespec init_time;
     double expiry;
 } TIME_BLOCK;
 
