@@ -3,7 +3,7 @@
 
 bool hasExpired(TIME_BLOCK *block)
 {
-    time_t current_time = time(NULL);
+    clock_t current_time = clock();
     if (block->type == INF)
     {
         return false;
@@ -11,7 +11,7 @@ bool hasExpired(TIME_BLOCK *block)
     else if (block->type == EX)
     {
         /* code */
-        double delta = difftime(current_time, block->init_time);
+        double delta = difftime_clock(current_time, block->init_time);
         if (delta >= block->expiry)
         {
             return true;
@@ -21,7 +21,7 @@ bool hasExpired(TIME_BLOCK *block)
     else if (block->type == PX)
     {
         /* code */
-        double delta = difftime(current_time, block->init_time);
+        double delta = difftime_clock(current_time, block->init_time);
         printf("DELTA = %f\n", delta);
         printf("EXPIRY = %f\n", block->expiry * pow(10, -3));
         if (delta >= block->expiry * pow(10, -3)) // converts delta from ms to s before checking expiry
@@ -38,6 +38,11 @@ bool hasExpired(TIME_BLOCK *block)
 
 TIME_BLOCK createTimeBlock(expiry type, double exp)
 {
-    time_t init_time = time(NULL);
+    clock_t init_time = clock();
     return (TIME_BLOCK){type, init_time, exp};
+}
+
+double difftime_clock(clock_t time1, clock_t time2)
+{
+    return (time1 - time2) / CLOCKS_PER_SEC;
 }
