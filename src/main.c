@@ -10,9 +10,11 @@
 #include <poll.h>
 #include "respParser.h"
 #include "respEncoder.h"
+#include "time.h"
 
 int main()
 {
+
 	// Disable output buffering
 	setbuf(stdout, NULL);
 	setbuf(stderr, NULL);
@@ -122,17 +124,22 @@ int main()
 /*
 #include "respParser.h"
 #include <stdio.h>
+#include <unistd.h>
 #include "respEncoder.h"
 
 int main()
 {
-	char *test = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$1\r\n5\r\n";
-	char *test_3 = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$2\r\n10\r\n";
+	char *test = "*5\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$1\r\n5\r\n$2\r\nPX\r\n$1\r\n2\r\n";
 	char *test_2 = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
+	char *test_3 = "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$2\r\n15\r\n";
+	char *test_4 = "*2\r\n$3\r\nGET\r\n$3\r\nfoo\r\n";
 	printf("%s\n", encode_string(getResponse(test)));
-	printf("%s\n", encode_string(getResponse(test_3)));
+	sleep(1);
 	printf("%s\n", encode_string(getResponse(test_2)));
+	printf("%s\n", encode_string(getResponse(test_3)));
+	printf("%s\n", encode_string(getResponse(test_4)));
 	return 0;
 }
+
 
 */

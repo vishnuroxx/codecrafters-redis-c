@@ -5,14 +5,15 @@
 
 char *getResponse(char *buffer)
 {
-    char **command_arr = parse_resp_array(buffer);
+    int length = 0;
+    char **command_arr = parse_resp_array(buffer, &length);
     printf("DATA_STRING = %s\n", command_arr[0]);
 
-    char *response = parse_command(command_arr);
+    char *response = parse_command(command_arr, length);
     return response;
 }
 
-char *parse_command(char **command_array)
+char *parse_command(char **command_array, int len)
 {
     Command command = command_array[0];
 
@@ -26,11 +27,11 @@ char *parse_command(char **command_array)
     }
     else if (strcasecmp(command, "SET") == 0)
     {
-        return handleSet(command_array);
+        return handleSet(command_array, len);
     }
     else if (strcasecmp(command, "GET") == 0)
     {
-        return handleGet(command_array);
+        return handleGet(command_array, len);
     }
     else
     {
@@ -39,7 +40,7 @@ char *parse_command(char **command_array)
     }
 }
 
-char **parse_resp_array(char *buffer)
+char **parse_resp_array(char *buffer, int *len)
 {
     char *ptr = buffer;
     int buffer_length = strlen(buffer);
@@ -53,7 +54,7 @@ char **parse_resp_array(char *buffer)
     {
         return NULL;
     }
-
+    *len = length;
     char **command_array = malloc(length * sizeof(*command_array));
 
     for (int i = 0; i < length; i++)

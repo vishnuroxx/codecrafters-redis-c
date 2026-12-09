@@ -6,8 +6,8 @@
 #include <string.h>
 
 void raise_invalid_error(char *msg);
-char **parse_resp_array(char *buffer);
-char *parse_command(char **command_array);
+char **parse_resp_array(char *buffer, int *len);
+char *parse_command(char **command_array, int len);
 char *parse_buffer(char *string);
 char *consume_dollar(char *ptr);
 char *consume_star(char *ptr);
