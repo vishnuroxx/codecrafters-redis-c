@@ -23,6 +23,7 @@ bool hasExpired(TIME_BLOCK *block)
     {
         /* code */
         double delta = difftime_clock(&current_time, &block->init_time);
+        prtinf("The delta is: %f\n", delta);
         if (delta >= block->expiry * pow(10, -3)) // converts delta from ms to s before checking expiry
         {
             return true;
