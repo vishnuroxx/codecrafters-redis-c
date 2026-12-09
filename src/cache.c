@@ -27,7 +27,7 @@ char *cache_get(char *key)
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
     printf("Checking block: %s\n", block->val);
-    print("BLOCK EXPIRY: %d\n", hasExpired(&block->exp_block));
+    print("BLOCK EXPIRY: %d\n", hasExpired(&(block->exp_block)));
     if (!(block->is_occupied) || hasExpired(&(block->exp_block)))
     {
         if (hasExpired(&(block->exp_block)) && block->is_occupied)
