@@ -29,6 +29,7 @@ char *cache_get(char *key)
     {
         if (hasExpired(&(block->exp_block)) && block->is_occupied)
         {
+            printf("BLOCK EXPIRED SIUU");
             block->is_occupied = false;
         }
         return "$-1\r\n";
