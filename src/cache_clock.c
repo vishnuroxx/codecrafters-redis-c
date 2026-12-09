@@ -44,5 +44,5 @@ TIME_BLOCK createTimeBlock(expiry type, double exp)
 
 double difftime_clock(clock_t time1, clock_t time2)
 {
-    return (time1 - time2) / CLOCKS_PER_SEC;
+    return (double) (time1 - time2) / CLOCKS_PER_SEC;
 }
