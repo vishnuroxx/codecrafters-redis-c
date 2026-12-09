@@ -44,5 +44,5 @@ TIME_BLOCK createTimeBlock(expiry type, double exp)
 
 double difftime_clock(struct timespec *time1, struct timespec *time2)
 {
-    return (time1->tv_nsec - time2->tv_nsec) * pow(10, -9);
+    return (time1->tv_sec + time1->tv_nsec * pow(10, -9)) - (time2->tv_sec + time2->tv_nsec * pow(10, -9));
 }
