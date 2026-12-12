@@ -5,10 +5,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-const int N = 100;
-static char *cache_mem[100] = {};
 static CacheBlock cache_mem_2[100] = {};
+const int N = 100;
 
+/**
+ * Calculates the hash-code of a String using Polynomial-String Hashing Algorithm
+ */
 int hash(char *str)
 {
     char *curr = str;
@@ -22,6 +24,9 @@ int hash(char *str)
     return (int)(hash % N);
 }
 
+/**
+ * Returns the value store at particular key in Cache. Returns null string otherwise.
+ */
 char *cache_get(char *key)
 {
     int index = hash(key);
@@ -34,35 +39,54 @@ char *cache_get(char *key)
         }
         return "$-1\r\n";
     }
-    char *value = block->val;
-    return value;
+
+    bool isMatchingTag = checkTag(key, block->tag);
+    if (!isMatchingTag)
+    {
+        return "$-1\r\n";
+    }
+
+    return block->val;
 }
+
+/**
+ * Compares the key to tag.
+ */
+bool checkTag(char *key, char *tag)
+{
+    return strcmp(key, tag) == 0;
+}
+
+/**
+ * Stores a value at particular key in Cache. Assumes LRU -> Overrides any value already existing.
+ * Applies LRU -> Overrides any value already existing.
+ */
 char *cache_set(char *key, char *val)
 {
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
 
     block->is_occupied = true;
-    block->tag = key;
-    block->val = val;
+    block->tag = strdup(key);
+    block->val = strdup(val);
     block->exp_block = createTimeBlock(INF, -1);
     return "+OK\r\n";
 }
 
+/**
+ * Stores a value at particular key with Expiry in Cache.
+ * Applies LRU -> Overrides any value already existing.
+ */
 char *cache_set_with_expiry(char *key, char *val, char *exp_command, char *exp_val)
 {
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
 
-    block->is_occupied = true;
-    block->tag = key;
-    block->val = val;
-
     char *end_ptr;
-    double expiry_time = strtod(exp_val, &end_ptr);
+    double expiry_time = strtod(exp_val, &end_ptr); // Assumes Value is Valid
     if (end_ptr == exp_val)
     {
-        return ""; // invalid string
+        return "-ERR\r\n"; // invalid string
     }
 
     if (strcasecmp(exp_command, "PX") == 0)
@@ -73,6 +97,14 @@ char *cache_set_with_expiry(char *key, char *val, char *exp_command, char *exp_v
     {
         block->exp_block = createTimeBlock(EX, expiry_time);
     }
+    else
+    {
+        return "-ERR\r\n"; // invalid string
+    }
+
+    block->is_occupied = true;
+    block->tag = strdup(key);
+    block->val = strdup(val);
 
     return "+OK\r\n";
 }

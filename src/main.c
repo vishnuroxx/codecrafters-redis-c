@@ -12,9 +12,80 @@
 #include "respEncoder.h"
 #include "time.h"
 
+#define MAX_SERVERS 3
+
+int initialiseServer();
+
 int main()
 {
+	int client_addr_len;
+	struct sockaddr_in client_addr;
+	int server_fd = initialiseServer();
+	if (server_fd == -1)
+	{
+		return 1;
+	}
 
+	struct pollfd servers[MAX_SERVERS];
+	// Set up Listening server
+	servers[0].fd = server_fd;
+	servers[0].events = POLLIN;
+
+	client_addr_len = sizeof(client_addr);
+	bool event_flag = true;
+	initialiseEventLoop(&event_flag, servers, server_fd, (struct sockaddr *)&client_addr, (struct sockaddr *)&client_addr_len);
+
+	return 0;
+}
+
+/**
+ * Manages incoming requests from clients. Blocks events if no request is available.
+ */
+void initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, struct sockaddr *client_addr_len)
+{
+	int client_fd;
+	char buffer[256];
+	int count = 1;
+
+	while (flag)
+	{
+		int inputs = poll(servers, 3, -1); // Blocking event: Checks if any connection has received a request
+		if (inputs < 0)
+		{
+			printf("Event Loop Failed: %s...\n", strerror(errno));
+			return 1;
+		}
+
+		if (servers[0].revents & POLLIN) // Server has received a new connection request from a new client
+		{
+			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
+			recv(client_fd, buffer, 256, 0);
+			char *response = encode_string(getResponse(buffer));
+			send(client_fd, response, strlen(response), 0);
+			servers[count].fd = client_fd;
+			servers[count++].events = POLLIN;
+		}
+
+		for (int i = 1; i < MAX_SERVERS; i++) 
+		{
+			if (servers[i].revents & POLLIN) // Processes existing connections with new requests
+			{
+				client_fd = servers[i].fd;
+				recv(client_fd, buffer, 256, 0);
+				char *response = encode_string(getResponse(buffer));
+				send(client_fd, response, strlen(response), 0);
+			}
+		}
+	}
+}
+
+/**
+ * Initialises an available socket to be used as listening port
+ * returns a file descriptor that refers to that end-point if successful
+ * return -1 if fail
+ */
+int initialiseServer()
+{
 	// Disable output buffering
 	setbuf(stdout, NULL);
 	setbuf(stderr, NULL);
@@ -24,14 +95,13 @@ int main()
 
 	// Uncomment the code below to pass the first stage
 
-	int server_fd, client_addr_len;
-	struct sockaddr_in client_addr;
+	int server_fd;
 
 	server_fd = socket(AF_INET, SOCK_STREAM, 0);
 	if (server_fd == -1)
 	{
 		printf("Socket creation failed: %s...\n", strerror(errno));
-		return 1;
+		return -1;
 	}
 
 	// Since the tester restarts your program quite often, setting SO_REUSEADDR
@@ -40,7 +110,7 @@ int main()
 	if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0)
 	{
 		printf("SO_REUSEADDR failed: %s \n", strerror(errno));
-		return 1;
+		return -1;
 	}
 
 	struct sockaddr_in serv_addr = {
@@ -52,72 +122,15 @@ int main()
 	if (bind(server_fd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) != 0)
 	{
 		printf("Bind failed: %s \n", strerror(errno));
-		return 1;
+		return -1;
 	}
 
 	int connection_backlog = 5;
 	if (listen(server_fd, connection_backlog) != 0)
 	{
 		printf("Listen failed: %s \n", strerror(errno));
-		return 1;
+		return -1;
 	}
-
-	printf("Waiting for a client to connect...\n");
-
-	/*
-	 * My code
-	 */
-
-#define MAX_SERVERS 3
-	struct pollfd servers[MAX_SERVERS];
-	int count = 1;
-
-	// Set up Listening server
-	servers[0].fd = server_fd;
-	servers[0].events = POLLIN;
-
-	client_addr_len = sizeof(client_addr);
-	bool EVENT_RUN_FLAG = true;
-	int client_fd;
-	char buffer[256];
-
-	/** Event Loop
-	 *
-	 */
-	while (true)
-	{
-		int inputs = poll(servers, 3, -1); // blocking event
-		if (inputs < 0)
-		{
-			printf("Event Loop Failed: %s...\n", strerror(errno));
-			return 1;
-		}
-
-		if (servers[0].revents & POLLIN)
-		{
-			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
-			recv(client_fd, buffer, 256, 0);
-			char *response = encode_string(getResponse(buffer));
-			send(client_fd, response, strlen(response), 0);
-			servers[count].fd = client_fd;
-			servers[count++].events = POLLIN;
-		}
-
-		for (int i = 1; i < MAX_SERVERS; i++)
-		{
-			if (servers[i].revents & POLLIN)
-			{
-				client_fd = servers[i].fd;
-				recv(client_fd, buffer, 256, 0);
-				char *response = encode_string(getResponse(buffer));
-				send(client_fd, response, strlen(response), 0);
-			}
-		}
-	}
-
-	close(server_fd);
-
-	return 0;
 }
 
 /*

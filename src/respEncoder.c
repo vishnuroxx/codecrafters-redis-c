@@ -2,7 +2,7 @@
 
 #define N 3
 
-static const char *simple_str[N] = {"+PONG\r\n", "$-1\r\n", "+OK\r\n"};
+static const char *simple_str[N] = {"+PONG\r\n", "$-1\r\n", "+OK\r\n", "-ERR\r\n"};
 
 char *encode_string(char *str)
 {

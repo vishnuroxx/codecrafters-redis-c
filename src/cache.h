@@ -7,6 +7,8 @@ char *cache_get(char *key);
 char *cache_set(char *key, char *val);
 char *cache_set_with_expiry(char *var, char *val, char *exp_command, char *exp_val);
 
+bool checkTag(char *key, char *tag);
+
 typedef struct
 {
     bool is_occupied;
