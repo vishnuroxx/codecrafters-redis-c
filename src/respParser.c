@@ -1,5 +1,6 @@
 #include "respParser.h"
 #include "commandHandlers.h"
+#include "respEncoder.h"
 
 #define DEBUG(x) printf("PRINTING VALUE: %d\n", (x));
 
@@ -7,9 +8,12 @@ char *getResponse(char *buffer)
 {
     int length = 0;
     char **command_arr = parse_resp_array(buffer, &length);
-
     char *response = parse_command(command_arr, length);
-
+    for (int i = 0; i < length; i++)
+    {
+        free(command_arr[i]);
+    }
+    free(command_arr);
     return response;
 }
 
@@ -19,11 +23,11 @@ char *parse_command(char **command_array, int len)
 
     if (strcasecmp(command, "PING") == 0)
     {
-        return "+PONG\r\n";
+        return strdup("+PONG\r\n");
     }
     else if (strcasecmp(command, "ECHO") == 0)
     {
-        return command_array[1];
+        return encode_string(command_array[1]);
     }
     else if (strcasecmp(command, "SET") == 0)
     {
@@ -35,8 +39,7 @@ char *parse_command(char **command_array, int len)
     }
     else
     {
-        raise_invalid_error("INVALID COMMAND");
-        return NULL;
+        return strdup("-ERR unknown command\r\n");
     }
 }
 
@@ -86,7 +89,7 @@ char *parse_buffer(char *string)
 
     if (length == 0)
     {
-        return ""; // do nothing
+        return strdup(""); // do nothing
     }
     ptr = consume_crlf(ptr);
     char *data_buffer = malloc(length + 1);

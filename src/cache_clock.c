@@ -1,5 +1,4 @@
 #include "cache_clock.h"
-#include <stdio.h>
 
 bool hasExpired(TIME_BLOCK *block)
 {
@@ -23,7 +22,6 @@ bool hasExpired(TIME_BLOCK *block)
     {
         /* code */
         double delta = difftime_clock(&current_time, &block->init_time);
-        printf("The delta is: %f\n", delta);
         if (delta >= block->expiry * pow(10, -3)) // converts delta from ms to s before checking expiry
         {
             return true;

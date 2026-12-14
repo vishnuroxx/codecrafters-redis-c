@@ -27,14 +27,14 @@ int main(void)
 {
     // basic set / get
     CHECK("set returns +OK", strcmp(cache_set("foo", "bar"), "+OK\r\n") == 0);
-    CHECK("get returns stored value", strcmp(cache_get("foo"), "bar") == 0);
+    CHECK("get returns stored value", strcmp(cache_get("foo"), "$3\r\nbar\r\n") == 0);
 
     // missing key
     CHECK("get missing key returns nil", strcmp(cache_get("missing"), NIL) == 0);
 
     // overwrite
     cache_set("foo", "baz");
-    CHECK("set overwrites old value", strcmp(cache_get("foo"), "baz") == 0);
+    CHECK("set overwrites old value", strcmp(cache_get("foo"), "$3\r\nbaz\r\n") == 0);
 
     // hash collision: different key, same slot -> tag check must reject it
     char other[16] = "";
@@ -48,11 +48,11 @@ int main(void)
     CHECK("colliding key does not read foo's value", strcmp(cache_get(other), NIL) == 0);
     cache_set(other, "second");
     CHECK("colliding set evicts old key", strcmp(cache_get("foo"), NIL) == 0);
-    CHECK("colliding key readable after set", strcmp(cache_get(other), "second") == 0);
+    CHECK("colliding key readable after set", strcmp(cache_get(other), "$6\r\nsecond\r\n") == 0);
 
     // expiry (PX = milliseconds)
     CHECK("set PX returns +OK", strcmp(cache_set_with_expiry("temp", "v", "PX", "100"), "+OK\r\n") == 0);
-    CHECK("PX key readable before expiry", strcmp(cache_get("temp"), "v") == 0);
+    CHECK("PX key readable before expiry", strcmp(cache_get("temp"), "$1\r\nv\r\n") == 0);
     usleep(150 * 1000);
     CHECK("PX key gone after expiry", strcmp(cache_get("temp"), NIL) == 0);
 
@@ -65,7 +65,7 @@ int main(void)
     cache_set_with_expiry("temp3", "v", "PX", "50");
     cache_set("temp3", "forever");
     usleep(100 * 1000);
-    CHECK("plain set clears old expiry", strcmp(cache_get("temp3"), "forever") == 0);
+    CHECK("plain set clears old expiry", strcmp(cache_get("temp3"), "$7\r\nforever\r\n") == 0);
 
     // invalid expiry value
     CHECK("invalid expiry value rejected", strcmp(cache_set_with_expiry("bad", "v", "PX", "abc"), "-ERR\r\n") == 0);

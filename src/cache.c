@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "respEncoder.h"
 
 static CacheBlock cache_mem_2[100] = {};
 const int N = 100;
@@ -37,16 +38,16 @@ char *cache_get(char *key)
         {
             block->is_occupied = false;
         }
-        return "$-1\r\n";
+        return strdup("$-1\r\n");
     }
 
     bool isMatchingTag = checkTag(key, block->tag);
     if (!isMatchingTag)
     {
-        return "$-1\r\n";
+        return strdup("$-1\r\n");
     }
 
-    return block->val;
+    return encode_string(block->val);
 }
 
 /**
@@ -65,12 +66,14 @@ char *cache_set(char *key, char *val)
 {
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
+    free(block->tag);
+    free(block->val);
 
     block->is_occupied = true;
     block->tag = strdup(key);
     block->val = strdup(val);
     block->exp_block = createTimeBlock(INF, -1);
-    return "+OK\r\n";
+    return strdup("+OK\r\n");
 }
 
 /**
@@ -81,12 +84,11 @@ char *cache_set_with_expiry(char *key, char *val, char *exp_command, char *exp_v
 {
     int index = hash(key);
     CacheBlock *block = &cache_mem_2[index];
-
     char *end_ptr;
     double expiry_time = strtod(exp_val, &end_ptr); // Assumes Value is Valid
     if (end_ptr == exp_val)
     {
-        return "-ERR\r\n"; // invalid string
+        return strdup("-ERR\r\n"); // invalid string
     }
 
     if (strcasecmp(exp_command, "PX") == 0)
@@ -99,12 +101,15 @@ char *cache_set_with_expiry(char *key, char *val, char *exp_command, char *exp_v
     }
     else
     {
-        return "-ERR\r\n"; // invalid string
+        return strdup("-ERR Invalid Extension (Use PX or EX)\r\n"); // invalid string
     }
+
+    free(block->tag);
+    free(block->val);
 
     block->is_occupied = true;
     block->tag = strdup(key);
     block->val = strdup(val);
 
-    return "+OK\r\n";
+    return strdup("+OK\r\n");
 }

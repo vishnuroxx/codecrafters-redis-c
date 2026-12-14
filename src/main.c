@@ -12,13 +12,15 @@
 #include "respEncoder.h"
 #include "time.h"
 
-#define MAX_SERVERS 3
+const int MAX_SERVERS = 130;
 
 int initialiseServer();
+int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, socklen_t *client_addr_len);
+int findNextAvailableServer(struct pollfd *servers, int size);
 
 int main()
 {
-	int client_addr_len;
+	socklen_t client_addr_len;
 	struct sockaddr_in client_addr;
 	int server_fd = initialiseServer();
 	if (server_fd == -1)
@@ -30,10 +32,14 @@ int main()
 	// Set up Listening server
 	servers[0].fd = server_fd;
 	servers[0].events = POLLIN;
+	for (int i = 1; i < MAX_SERVERS; i++)
+	{
+		servers[i].fd = -1; // empty servers
+	}
 
 	client_addr_len = sizeof(client_addr);
 	bool event_flag = true;
-	initialiseEventLoop(&event_flag, servers, server_fd, (struct sockaddr *)&client_addr, (struct sockaddr *)&client_addr_len);
+	initialiseEventLoop(&event_flag, servers, server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
 
 	return 0;
 }
@@ -41,15 +47,15 @@ int main()
 /**
  * Manages incoming requests from clients. Blocks events if no request is available.
  */
-void initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, struct sockaddr *client_addr_len)
+int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, socklen_t *client_addr_len)
 {
 	int client_fd;
 	char buffer[256];
-	int count = 1;
+	int status;
 
-	while (flag)
+	while (*flag)
 	{
-		int inputs = poll(servers, 3, -1); // Blocking event: Checks if any connection has received a request
+		int inputs = poll(servers, MAX_SERVERS, -1); // Blocking event: Checks if any connection has received a request
 		if (inputs < 0)
 		{
 			printf("Event Loop Failed: %s...\n", strerror(errno));
@@ -58,25 +64,52 @@ void initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, stru
 
 		if (servers[0].revents & POLLIN) // Server has received a new connection request from a new client
 		{
-			client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_addr_len);
-			recv(client_fd, buffer, 256, 0);
-			char *response = encode_string(getResponse(buffer));
-			send(client_fd, response, strlen(response), 0);
-			servers[count].fd = client_fd;
-			servers[count++].events = POLLIN;
+			int idx = findNextAvailableServer(servers, MAX_SERVERS);
+			if (idx != -1)
+			{
+				client_fd = accept(server_fd, client_addr, client_addr_len);
+				servers[idx].fd = client_fd;
+				servers[idx].events = POLLIN;
+			}
 		}
 
-		for (int i = 1; i < MAX_SERVERS; i++) 
+		for (int i = 1; i < MAX_SERVERS; i++)
 		{
 			if (servers[i].revents & POLLIN) // Processes existing connections with new requests
 			{
 				client_fd = servers[i].fd;
-				recv(client_fd, buffer, 256, 0);
-				char *response = encode_string(getResponse(buffer));
+				status = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
+				if (status <= 0)
+				{
+					// disconnect
+					close(servers[i].fd);
+					servers[i].fd = -1;
+					continue;
+				}
+				buffer[status] = '\0';
+				char *response = getResponse(buffer);
 				send(client_fd, response, strlen(response), 0);
+				free(response);
 			}
 		}
 	}
+	return 0;
+}
+
+/**
+ * Finds next free server in array of servers.
+ * Returns the index of that free server. Returns -1 if full.
+ */
+int findNextAvailableServer(struct pollfd *servers, int size)
+{
+	for (int i = 0; i < size; i++)
+	{
+		if (servers[i].fd == -1)
+		{
+			return i;
+		}
+	}
+	return -1;
 }
 
 /**
@@ -131,6 +164,7 @@ int initialiseServer()
 		printf("Listen failed: %s \n", strerror(errno));
 		return -1;
 	}
+	return server_fd;
 }
 
 /*

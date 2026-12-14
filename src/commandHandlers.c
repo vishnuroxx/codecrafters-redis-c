@@ -1,5 +1,6 @@
 #include "commandHandlers.h"
 #include "cache.h"
+#include <string.h>
 #include <stdio.h>
 
 char *handleGet(char **command_array, int len)
@@ -19,7 +20,6 @@ char *handleSet(char **command_array, int len)
     }
     else
     {
-        // invalid
-        return "";
+        return strdup("-ERR INVALID FORMAT\r\n");
     }
 }
