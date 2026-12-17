@@ -12,6 +12,7 @@
 #include "respEncoder.h"
 #include "time.h"
 
+#define BUFFER_SIZE 1000
 const int MAX_SERVERS = 130;
 
 int initialiseServer();
@@ -50,7 +51,7 @@ int main()
 int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, socklen_t *client_addr_len)
 {
 	int client_fd;
-	char buffer[256];
+	char buffer[BUFFER_SIZE];
 	int status;
 
 	while (*flag)
@@ -87,7 +88,9 @@ int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struc
 					continue;
 				}
 				buffer[status] = '\0';
+				printf("Buffer: %s\n", buffer);
 				char *response = getResponse(buffer);
+				printf("Response: %s\n", response);
 				send(client_fd, response, strlen(response), 0);
 				free(response);
 			}
