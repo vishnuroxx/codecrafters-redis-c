@@ -4,38 +4,46 @@
 
 #define DEBUG(x) printf("PRINTING VALUE: %d\n", (x));
 
-char *getResponse(char *buffer)
+void delete_command(Command cmd);
+
+DynamicArray_Response *getResponse(char *buffer)
 {
-    int length = 0;
-    char **command_arr = parse_resp_array(buffer, &length);
-    char *response = parse_command(command_arr, length);
-    for (int i = 0; i < length; i++)
+    DynamicArray_Command *commands = parse_resp_array(buffer);
+    DynamicArray_Response *responses = createArray_Response();
+    for (int i = 0; i < commands->size; i++)
     {
-        free(command_arr[i]);
+        char *response = parse_command(commands->mem[i]);
+        addItem_Response(responses, response);
     }
-    free(command_arr);
-    return response;
+
+    for (int i = 0; i < commands->size; i++)
+    {
+        delete_command(commands->mem[i]);
+    }
+    deleteArray_Command(commands);
+    return responses;
 }
 
-char *parse_command(char **command_array, int len)
+char *parse_command(Command cmd)
 {
-    Command command = command_array[0];
+    char *command_id = cmd.inst[0];
+    int len = cmd.size;
 
-    if (strcasecmp(command, "PING") == 0)
+    if (strcasecmp(command_id, "PING") == 0)
     {
         return strdup("+PONG\r\n");
     }
-    else if (strcasecmp(command, "ECHO") == 0)
+    else if (strcasecmp(command_id, "ECHO") == 0)
     {
-        return encode_string(command_array[1]);
+        return encode_string(cmd.inst[1]);
     }
-    else if (strcasecmp(command, "SET") == 0)
+    else if (strcasecmp(command_id, "SET") == 0)
     {
-        return handleSet(command_array, len);
+        return handleSet(cmd.inst, len);
     }
-    else if (strcasecmp(command, "GET") == 0)
+    else if (strcasecmp(command_id, "GET") == 0)
     {
-        return handleGet(command_array, len);
+        return handleGet(cmd.inst, len);
     }
     else
     {
@@ -43,40 +51,50 @@ char *parse_command(char **command_array, int len)
     }
 }
 
-char **parse_resp_array(char *buffer, int *len)
+DynamicArray_Command *parse_resp_array(char *buffer)
 {
+    DynamicArray_Command *commands = createArray_Command();
     char *ptr = buffer;
     int buffer_length = strlen(buffer);
     char *upper_cutoff = ptr + buffer_length;
     int length = 0;
-    ptr = consume_star(ptr);
-    ptr = consume_length(ptr, &length);
-    ptr = consume_crlf(ptr);
-
-    if (length <= 0)
+    do
     {
-        return NULL;
-    }
-    *len = length;
-    char **command_array = malloc(length * sizeof(*command_array));
+        Command result = {};
+        ptr = consume_star(ptr);
+        ptr = consume_length(ptr, &length);
+        ptr = consume_crlf(ptr);
 
-    for (int i = 0; i < length; i++)
-    {
-        char *data = parse_buffer(ptr);
-
-        command_array[i] = data;
-        if (i < length - 1)
+        if (length <= 0)
         {
-            while (*(++ptr) != '$' && ptr < upper_cutoff)
-                ;
-            if (ptr >= upper_cutoff)
+            return NULL;
+        }
+        result.size = length;
+        char **command_array = malloc(length * sizeof(char *));
+
+        for (int i = 0; i < length; i++)
+        {
+            char *data = parse_buffer(ptr);
+            command_array[i] = data;
+            if (i < length - 1)
             {
-                raise_invalid_error("Invalid RESP ARRAY");
+                while (*(++ptr) != '$' && ptr < upper_cutoff)
+                    ;
+                if (ptr >= upper_cutoff)
+                {
+                    raise_invalid_error("Invalid RESP ARRAY");
+                }
             }
         }
-    }
-
-    return command_array;
+        // Increment pointer until end of buffer or next command
+        while (*ptr != '\0' && *ptr != '*')
+        {
+            ptr++;
+        }
+        result.inst = command_array;
+        addItem_Command(commands, result);
+    } while (*ptr != '\0');
+    return commands;
 }
 
 char *parse_buffer(char *string)
@@ -85,6 +103,7 @@ char *parse_buffer(char *string)
     int length = 0; // setting a dummy value
 
     ptr = consume_dollar(ptr);
+
     ptr = consume_length(ptr, &length);
 
     if (length == 0)
@@ -113,8 +132,10 @@ char *consume_dollar(char *ptr)
 
     if (*ptr != '$')
     {
+        printf("Character: %c\n", *ptr);
         raise_invalid_error("Consuming dollar");
     }
+
     return ++ptr;
 }
 char *consume_length(char *ptr, int *length)

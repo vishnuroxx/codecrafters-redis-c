@@ -11,6 +11,7 @@
 #include "respParser.h"
 #include "respEncoder.h"
 #include "time.h"
+#include "global.h"
 
 #define BUFFER_SIZE 1000
 const int MAX_SERVERS = 130;
@@ -88,11 +89,15 @@ int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struc
 					continue;
 				}
 				buffer[status] = '\0';
-				printf("Buffer: %s\n", buffer);
-				char *response = getResponse(buffer);
-				printf("Response: %s\n", response);
-				send(client_fd, response, strlen(response), 0);
-				free(response);
+
+				DynamicArray_Response *responses = getResponse(buffer);
+				for (int i = 0; i < responses->size; i++)
+				{
+					Response response = responses->mem[i];
+					send(client_fd, response, strlen(response), 0);
+					free(response);
+				}
+				deleteArray_Response(responses);
 			}
 		}
 	}

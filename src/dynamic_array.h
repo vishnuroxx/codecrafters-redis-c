@@ -42,7 +42,7 @@ FUTURE PLANS:
     {                                                                   \
         if (ptr->size == ptr->MAX)                                      \
         {                                                               \
-            int *dup = calloc(ptr->MAX * 2, sizeof(T));                 \
+            T *dup = calloc(ptr->MAX * 2, sizeof(T));                 \
             memcpy(dup, ptr->mem, ptr->MAX * sizeof(T));                \
             ptr->tail = dup + ptr->MAX;                                 \
             ptr->MAX *= 2;                                              \
