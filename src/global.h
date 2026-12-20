@@ -9,7 +9,7 @@ typedef struct
 
 typedef char *Response;
 
-DEFINE_ARRAY_TYPE(Command);
-DEFINE_ARRAY_TYPE(Response);
+DEFINE_ARRAY_HEADER_TYPE(Command);
+DEFINE_ARRAY_HEADER_TYPE(Response);
 
 #endif

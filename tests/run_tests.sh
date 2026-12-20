@@ -8,4 +8,7 @@ cc -std=c2x -Wall -o test_cache test_cache.c ../src/cache.c ../src/cache_clock.c
 echo
 echo "=== batched request tests ==="
 cc -std=c2x -Wall -o test_batch test_batch.c -lm && ./test_batch || status=1
+echo
+echo "=== batched response (merge) tests ==="
+cc -std=c2x -Wall -o test_batched_response test_batched_response.c -lm && ./test_batched_response || status=1
 exit $status

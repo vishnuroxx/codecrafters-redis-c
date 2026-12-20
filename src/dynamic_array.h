@@ -11,17 +11,19 @@ FUTURE PLANS:
     void removeItem();
 */
 
+#define DEFINE_ARRAY_HEADER_TYPE(T)                  \
+    typedef struct                                   \
+    {                                                \
+        int size;                                    \
+        int MAX;                                     \
+        T *tail;                                     \
+        T *mem;                                      \
+    } DynamicArray_##T;                              \
+    DynamicArray_##T *createArray_##T();             \
+    void addItem_##T(DynamicArray_##T *ptr, T item); \
+    void deleteArray_##T(DynamicArray_##T *ptr);
+
 #define DEFINE_ARRAY_TYPE(T)                                            \
-    typedef struct                                                      \
-    {                                                                   \
-        int size;                                                       \
-        int MAX;                                                        \
-        T *tail;                                                        \
-        T *mem;                                                         \
-    } DynamicArray_##T;                                                 \
-    DynamicArray_##T *createArray_##T();                                \
-    void addItem_##T(DynamicArray_##T *ptr, T item);                    \
-    void deleteArray_##T(DynamicArray_##T *ptr);                        \
     DynamicArray_##T *createArray_##T()                                 \
     {                                                                   \
         DynamicArray_##T *result = calloc(1, sizeof(DynamicArray_##T)); \
@@ -42,7 +44,7 @@ FUTURE PLANS:
     {                                                                   \
         if (ptr->size == ptr->MAX)                                      \
         {                                                               \
-            T *dup = calloc(ptr->MAX * 2, sizeof(T));                 \
+            T *dup = calloc(ptr->MAX * 2, sizeof(T));                   \
             memcpy(dup, ptr->mem, ptr->MAX * sizeof(T));                \
             ptr->tail = dup + ptr->MAX;                                 \
             ptr->MAX *= 2;                                              \

@@ -13,13 +13,13 @@
 #include "time.h"
 #include "global.h"
 
-#define BUFFER_SIZE 1000
+#define BUFFER_SIZE 100000
 const int MAX_SERVERS = 130;
 
 int initialiseServer();
 int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struct sockaddr *client_addr, socklen_t *client_addr_len);
 int findNextAvailableServer(struct pollfd *servers, int size);
-
+Response getBatchedReponse(DynamicArray_Response *responses);
 int main()
 {
 	socklen_t client_addr_len;
@@ -91,17 +91,38 @@ int initialiseEventLoop(bool *flag, struct pollfd *servers, int server_fd, struc
 				buffer[status] = '\0';
 
 				DynamicArray_Response *responses = getResponse(buffer);
-				for (int i = 0; i < responses->size; i++)
-				{
-					Response response = responses->mem[i];
-					send(client_fd, response, strlen(response), 0);
-					free(response);
-				}
+				Response response = getBatchedReponse(responses);
+				send(client_fd, response, strlen(response), 0);
+				free(response);
 				deleteArray_Response(responses);
 			}
 		}
 	}
 	return 0;
+}
+
+/**
+ * Creates a batched response from array of Responses
+ */
+Response getBatchedReponse(DynamicArray_Response *responses)
+{
+	if (responses->size == 1)
+	{
+		return responses->mem[0];
+	}
+	int len = 0;
+	for (int i = 0; i < responses->size; i++)
+	{
+		len += strlen(responses->mem[i]);
+	}
+	Response response = calloc(len + 1, sizeof(char));
+	for (int i = 0; i < responses->size; i++)
+	{
+		strcat(response, responses->mem[i]);
+		free(responses->mem[i]);
+	}
+	response[len] = '\0';
+	return response;
 }
 
 /**
