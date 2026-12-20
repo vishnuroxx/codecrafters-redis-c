@@ -2,13 +2,13 @@
 
 bool hasExpired(TIME_BLOCK *block)
 {
-    struct timespec current_time;
-    clock_gettime(CLOCK_MONOTONIC, &current_time);
     if (block->type == INF)
     {
         return false;
     }
-    else if (block->type == EX)
+    struct timespec current_time;
+    clock_gettime(CLOCK_MONOTONIC, &current_time);
+    if (block->type == EX)
     {
         /* code */
         double delta = difftime_clock(&current_time, &block->init_time);
