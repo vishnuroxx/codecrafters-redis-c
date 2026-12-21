@@ -35,6 +35,10 @@ char *parse_command(Command cmd)
     }
     else if (strcasecmp(command_id, "ECHO") == 0)
     {
+        if (cmd.size <= 1)
+        {
+            return strdup("-ERR wrong number of arguments for 'echo' command\r\n");
+        }
         return encode_string(cmd.inst[1]);
     }
     else if (strcasecmp(command_id, "SET") == 0)

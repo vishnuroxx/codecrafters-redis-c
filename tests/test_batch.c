@@ -162,6 +162,14 @@ int main(void)
     CHECK("empty ECHO arg in batch: next still runs", resp_is(r, 1, "+PONG\r\n"));
     free_responses(r);
 
+    // ---- ECHO with no argument at all: should be an error reply, not a crash ----
+    r = getResponse("*1\r\n$4\r\nECHO\r\n*1\r\n$4\r\nPING\r\n");
+    CHECK("ECHO with no argument: 2 responses", has_count(r, 2));
+    CHECK("ECHO with no argument: error reply",
+          r != NULL && r->size > 0 && strncmp(r->mem[0], "-ERR", 4) == 0);
+    CHECK("ECHO with no argument: next still runs", resp_is(r, 1, "+PONG\r\n"));
+    free_responses(r);
+
     // ---- batch with multiple clients' worth of keys (distinct keys) ----
     r = getResponse("*3\r\n$3\r\nSET\r\n$2\r\nxa\r\n$1\r\n1\r\n"
                     "*3\r\n$3\r\nSET\r\n$2\r\nxb\r\n$1\r\n2\r\n"
